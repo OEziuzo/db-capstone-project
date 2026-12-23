@@ -73,3 +73,56 @@ BEGIN
 END //
 
 DELIMITER ;
+
+-- TASK 4: Manage an existing booking
+DROP PROCEDURE IF EXISTS ManageBooking;
+
+DELIMITER //
+
+CREATE PROCEDURE ManageBooking(
+    IN p_booking_date DATE,
+    IN p_table_number INT
+)
+BEGIN
+    DECLARE booking_count INT DEFAULT 0;
+
+    START TRANSACTION;
+
+    SELECT COUNT(*)
+    INTO booking_count
+    FROM Bookings
+    WHERE DATE(BookingDate) = p_booking_date
+      AND TableNo = p_table_number;
+
+    IF booking_count > 0 THEN
+        ROLLBACK;
+        SELECT 'Table is already booked. Booking cancelled.'
+        AS BookingStatus;
+    ELSE
+        INSERT INTO Bookings
+        (
+            BookingDate,
+            TableNo,
+            NumberOfGuests,
+            CustomerID,
+            StaffID,
+            Customers_CustomerID
+        )
+        VALUES
+        (
+            p_booking_date,
+            p_table_number,
+            2,
+            1,
+            1,
+            1
+        );
+
+        COMMIT;
+
+        SELECT 'Booking successful.'
+        AS BookingStatus;
+    END IF;
+END //
+
+DELIMITER ;
